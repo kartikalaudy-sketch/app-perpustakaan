@@ -59,12 +59,18 @@ public function update(Request $request, string $id)
         ->with('success', "Anggota \"{$validated['nama']}\" berhasil diperbarui.");
 }
 
-public function destroy(string $id)
-{
-    $member = Member::findOrFail($id);
-    $member->delete();
+        public function show(string $id)
+    {
+        $member = Member::with(['loans.loanItems.book', 'loans.user'])->findOrFail($id);
+        return view('members.show', compact('member'));
+    }
 
-    return redirect()->route('members.index')
-        ->with('success', 'Anggota berhasil dihapus.');
-}
+public function destroy(string $id)
+    {
+        $member = Member::findOrFail($id);
+        $member->delete();
+
+        return redirect()->route('members.index')
+            ->with('success', 'Anggota berhasil dihapus.');
+    }
 }
