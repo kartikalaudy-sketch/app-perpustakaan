@@ -11,12 +11,13 @@
         .checkbox-list { border: 1px solid #ccc; border-radius: 4px; padding: 10px; margin-top: 4px; max-height: 200px; overflow-y: auto; }
         .checkbox-list label { display: block; font-weight: normal; margin-top: 0; }
         .error { color: #b91c1c; font-size: 14px; margin-top: 4px; }
+        .hint { color: #4b5563; font-size: 12px; margin-top: 4px; }
         .btn { margin-top: 20px; padding: 8px 16px; background: #2563eb; color: #fff; border: none; border-radius: 4px; cursor: pointer; }
     </style>
 </head>
 <body>
     <h1>Tambah Peminjaman</h1>
-    <p><a href="{{ route('loans.index') }}">&larr; Kembali ke daftar peminjaman</a></p>
+    <p><a href="{{ route('loans.index') }}">← Kembali ke daftar peminjaman</a></p>
 
     <form action="{{ route('loans.store') }}" method="POST">
         @csrf
@@ -34,16 +35,17 @@
             <div class="error">{{ $message }}</div>
         @enderror
 
-       <p><em>Petugas pencatat: {{ auth()->user()->name }} (otomatis dari akun yang login).</em></p>
+        <p><em>Petugas pencatat: {{ auth()->user()->name }} (otomatis dari akun yang login).</em></p>
 
         <label for="tanggal_pinjam">Tanggal Pinjam</label>
-        <input type="date" name="tanggal_pinjam" id="tanggal_pinjam" value="{{ old('tanggal_pinjam') }}">
+        <input type="date" name="tanggal_pinjam" id="tanggal_pinjam" value="{{ old('tanggal_pinjam', date('Y-m-d')) }}">
         @error('tanggal_pinjam')
             <div class="error">{{ $message }}</div>
         @enderror
 
-        <label for="tanggal_kembali">Tanggal Kembali</label>
-        <input type="date" name="tanggal_kembali" id="tanggal_kembali" value="{{ old('tanggal_kembali') }}">
+        <label for="tanggal_kembali">Batas Tenggat Pengembalian (7 Hari)</label>
+        <input type="date" name="tanggal_kembali" id="tanggal_kembali" value="{{ old('tanggal_kembali', date('Y-m-d', strtotime('+7 days'))) }}">
+        <div class="hint">Otomatis 7 hari dari tanggal pinjam. Jika melewati tanggal ini, status menjadi <strong>Tenggat Waktu Habis</strong> dan wajib denda membawa buku lain.</div>
         @error('tanggal_kembali')
             <div class="error">{{ $message }}</div>
         @enderror
@@ -66,5 +68,15 @@
 
         <button type="submit" class="btn">Simpan</button>
     </form>
+
+    <script>
+        document.getElementById('tanggal_pinjam').addEventListener('change', function () {
+            if (this.value) {
+                const pinjam = new Date(this.value);
+                pinjam.setDate(pinjam.getDate() + 7);
+                document.getElementById('tanggal_kembali').value = pinjam.toISOString().split('T')[0];
+            }
+        });
+    </script>
 </body>
 </html>

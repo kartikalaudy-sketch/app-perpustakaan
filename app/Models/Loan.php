@@ -9,9 +9,25 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 class Loan extends Model
 {
     protected $fillable = [
-        'member_id', 'user_id', 'tanggal_pinjam',
-        'tanggal_kembali', 'tanggal_dikembalikan', 'status',
-    ];
+    'member_id',
+    'user_id',
+    'tanggal_pinjam',
+    'tanggal_kembali',
+    'due_date',
+    'status',
+    'fine_book',
+];
+
+public function getIsOverdueAttribute(): bool
+{
+    if ($this->status === 'dikembalikan') {
+        return false;
+    }
+
+    $batas = \Carbon\Carbon::parse($this->due_date ?? \Carbon\Carbon::parse($this->tanggal_pinjam)->addDays(7));
+
+    return \Carbon\Carbon::now()->startOfDay()->gt($batas->startOfDay());
+}
 
     public function member(): BelongsTo
 {

@@ -8,6 +8,7 @@ use App\Http\Controllers\MemberController;
 use App\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Route;
 
+
 // Public
 Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
 Route::post('/login', [AuthController::class, 'login']);
@@ -31,5 +32,7 @@ Route::middleware(['auth'])->group(function () {
     });
 
     Route::get('/profil', [ProfileController::class, 'show'])->name('profile.show');
-Route::put('/profil/password', [ProfileController::class, 'updatePassword'])->name('profile.password');
+    Route::put('/profil/password', [ProfileController::class, 'updatePassword'])->name('profile.password');
+
 });
+    

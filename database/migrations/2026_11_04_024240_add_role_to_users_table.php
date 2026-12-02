@@ -11,9 +11,11 @@ return new class extends Migration
      */
  public function up(): void
 {
-    Schema::table('users', function (Blueprint $table) {
-        $table->enum('role', ['admin', 'petugas'])->default('petugas')->after('password');
-    });
+    if (!Schema::hasColumn('users', 'role')) {
+        Schema::table('users', function (Blueprint $table) {
+            $table->enum('role', ['admin', 'petugas'])->default('petugas')->after('password');
+        });
+    }
 }
 
 public function down(): void
