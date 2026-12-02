@@ -68,12 +68,17 @@ class BookController extends Controller
             ->with('success', "Buku \"{$validated['judul']}\" berhasil diperbarui.");
     }
 
-    public function destroy(string $id)
-    {
-        $book = Book::findOrFail($id);
+    public function destroy(Book $book)
+{
+    try {
         $book->delete();
-
-        return redirect()->route('books.index')
-            ->with('success', 'Buku berhasil dihapus.');
+        return redirect()->route('books.index')->with('success', 'Buku berhasil dihapus.');
+    } catch (\Illuminate\Database\QueryException $e) {
+        if ($e->getCode() == "23000") {
+            return redirect()->route('books.index')
+                ->with('error', 'Buku tidak dapat dihapus karena masih tercatat dalam riwayat peminjaman.');
+        }
+        throw $e;
     }
+}
 }
